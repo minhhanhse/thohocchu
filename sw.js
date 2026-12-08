@@ -1,6 +1,6 @@
 // Lưu sẵn toàn bộ app (kể cả ảnh) để chạy được khi không có mạng.
 // Đổi VERSION mỗi khi cập nhật app để máy tải bản mới.
-const VERSION = 'thohocchu-web-4';
+const VERSION = 'thohocchu-web-5';
 const FILES = [
   "./",
   "css/app.css",
@@ -10,17 +10,27 @@ const FILES = [
   "index.html",
   "js/audio.js",
   "js/data/letters.js",
+  "js/data/numbers.js",
   "js/data/strokes.js",
   "js/main.js",
+  "js/screens/balloon.js",
+  "js/screens/find.js",
+  "js/screens/freetrace.js",
+  "js/screens/games.js",
   "js/screens/home.js",
   "js/screens/lesson.js",
   "js/screens/map.js",
+  "js/screens/match.js",
+  "js/screens/math.js",
+  "js/screens/memory.js",
+  "js/screens/numbers.js",
   "js/screens/parent.js",
   "js/store.js",
   "js/trace.js",
   "js/ui/background.js",
   "js/ui/common.js",
   "js/ui/effects.js",
+  "js/ui/game.js",
   "js/ui/puppy.js",
   "manifest.webmanifest",
   "photos/apple.jpg",

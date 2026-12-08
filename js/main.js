@@ -6,6 +6,14 @@ import { homeScreen } from './screens/home.js';
 import { mapScreen } from './screens/map.js';
 import { lessonScreen } from './screens/lesson.js';
 import { parentScreen } from './screens/parent.js';
+import { numbersScreen, numberScreen } from './screens/numbers.js';
+import { gamesScreen } from './screens/games.js';
+import { findScreen } from './screens/find.js';
+import { memoryScreen } from './screens/memory.js';
+import { balloonScreen } from './screens/balloon.js';
+import { matchScreen } from './screens/match.js';
+import { mathScreen } from './screens/math.js';
+import { traceScreen } from './screens/freetrace.js';
 
 initBackground(document.getElementById('bg'));
 initEffects(document.getElementById('fx'));
@@ -13,9 +21,13 @@ initEffects(document.getElementById('fx'));
 const app = document.getElementById('app');
 let cleanup = null;
 
-const SCREENS = { home: homeScreen, map: mapScreen, lesson: lessonScreen, parent: parentScreen };
+const SCREENS = {
+  home: homeScreen, map: mapScreen, lesson: lessonScreen, parent: parentScreen,
+  numbers: numbersScreen, number: numberScreen, games: gamesScreen,
+  find: findScreen, memory: memoryScreen, balloon: balloonScreen, match: matchScreen, math: mathScreen, trace: traceScreen,
+};
 
-/** Chuyển màn: go('map'), go('lesson', { lang, id }), go('home'). */
+/** Chuyển màn: go('map'), go('lesson', { lang, id }), go('find', { kind: 'numbers', back: 'numbers' }), go('home'). */
 export function go(name, params = {}) {
   stopSpeaking();
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
@@ -25,14 +37,16 @@ export function go(name, params = {}) {
   view.className = `screen screen-${name}`;
   app.appendChild(view);
   cleanup = SCREENS[name](view, params, { go, setFaded }) || null;
-  const hash = name === 'home' ? '' : `#${name}${params.id != null ? `/${params.lang}/${params.id}` : ''}`;
+  const hash = name === 'home' ? '' : `#${name}${params.id != null ? `/${params.lang}/${params.id}` : ''}${params.kind ? `/${params.kind}` : ''}${params.back ? `@${params.back}` : ''}`;
   if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname);
 }
 
 function routeFromHash() {
-  const [name, lang, id] = location.hash.replace('#', '').split('/');
-  if (name === 'lesson' && lang && id != null) return ['lesson', { lang, id: +id }];
-  if (name === 'map') return ['map', {}];
+  const [path, back] = location.hash.replace('#', '').split('@');
+  const [name, a, b] = path.split('/');
+  const extra = back ? { back } : {};
+  if ((name === 'lesson' || name === 'number') && a && b != null) return [name, { lang: a, id: +b, ...extra }];
+  if (SCREENS[name] && name !== 'parent') return [name, { ...(a ? { kind: a } : {}), ...extra }];
   return ['home', {}];
 }
 

@@ -11,7 +11,9 @@ const defaults = () => ({
     sound: true,        // âm thanh vui
     unlockAll: false,   // mở tất cả chữ trên bản đồ
     voiceClips: true,   // dùng giọng em bé thu sẵn (giống app iPad); tắt thì dùng giọng của máy
+    mathRange: 5,       // phạm vi số trong trò "Làm toán": 5 hoặc 10
   },
+  numbers: [],                     // số đã học (tô xong hoặc tìm đúng), chung cho mọi ngôn ngữ
   completed: { vi: [], en: [] },   // id chữ đã hoàn thành bài học 5 bước
   steps: { vi: {}, en: {} },       // bước đang học dở (1…4) của từng chữ
   wrong: { vi: {}, en: {} },       // số lần chọn sai
@@ -29,6 +31,7 @@ function load() {
       steps: { ...d.steps, ...raw.steps },
       wrong: { ...d.wrong, ...raw.wrong },
       reviewed: { ...d.reviewed, ...raw.reviewed },
+      numbers: Array.isArray(raw.numbers) ? raw.numbers : [],
     };
   } catch {
     return defaults();
@@ -79,8 +82,24 @@ export function currentLetter(lang = settings.lang) {
   return letters(lang).find((l) => { const s = status(l); return s === 'progress' || s === 'new'; }) || null;
 }
 
+/** Chữ để ôn trong trò chơi: chữ đã hoàn thành, ưu tiên chữ hay sai hoặc lâu chưa ôn. */
+export function reviewLetters(lang, count) {
+  const now = Date.now();
+  return completedLetters(lang).map((l) => {
+    const wrong = state.wrong[lang][l.id] || 0;
+    const days = (now - (state.reviewed[lang][l.id] || 0)) / 86400000;
+    return [l, wrong * 2 + Math.min(days, 7) + Math.random() * 3];
+  }).sort((a, b) => b[1] - a[1]).slice(0, count).map((x) => x[0]);
+}
+
+export function isNumberLearned(n) { return state.numbers.includes(n.id); }
+export function markNumberLearned(n) {
+  if (!state.numbers.includes(n.id)) { state.numbers.push(n.id); save(); }
+}
+
 export function resetProgress() {
   const d = defaults();
+  state.numbers = d.numbers;
   state.completed = d.completed;
   state.steps = d.steps;
   state.wrong = d.wrong;

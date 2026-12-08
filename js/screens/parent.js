@@ -1,6 +1,6 @@
 // Góc phụ huynh: câu hỏi cộng để chắc là người lớn, rồi tiến độ, cài đặt, nguồn ảnh.
 import { LANGS, ALPHABETS } from '../data/letters.js';
-import { settings, save, letters, completedLetters, status, resetProgress } from '../store.js';
+import { settings, save, letters, completedLetters, status, resetProgress, state } from '../store.js';
 import { play, speak, speakParts, hasVoice, voiceName } from '../audio.js';
 import { houseButton, esc } from '../ui/common.js';
 
@@ -48,6 +48,11 @@ export function parentScreen(view, params, { go }) {
         <section><h3>Học chữ</h3>
           <label class="switch"><input type="checkbox" id="unlock" ${settings.unlockAll ? 'checked' : ''}><span>Mở tất cả chữ</span></label>
           <p class="muted small">Mặc định bé học lần lượt: xong chữ này mới mở chữ sau. Bật để bé chọn chữ nào cũng được trên bản đồ.</p></section>
+        <section><h3>Học số và làm toán</h3>
+          <div class="row"><span>Số đã học (tô xong hoặc tìm đúng)</span><b>${state.numbers.length}/11</b></div>
+          <div class="btn-row seg">Phạm vi làm toán:
+            <button data-range="5" class="${settings.mathRange !== 10 ? 'on' : ''}">Trong 5</button>
+            <button data-range="10" class="${settings.mathRange === 10 ? 'on' : ''}">Trong 10</button></div></section>
         <section><h3>Giọng đọc</h3>
           <label class="switch"><input type="checkbox" id="clips" ${settings.voiceClips !== false ? 'checked' : ''}><span>Giọng em bé thu sẵn (giống app iPad)</span></label>
           <p class="muted small">Đọc rõ, tròn chữ, giống nhau trên mọi máy. Tắt thì dùng giọng đọc có sẵn của máy/trình duyệt.</p>
@@ -65,10 +70,14 @@ export function parentScreen(view, params, { go }) {
       </div>`;
     view.querySelector('.house-btn').addEventListener('click', () => go('home'));
     view.querySelector('#reset').addEventListener('click', () => {
-      if (confirm('Xoá hết chữ đã hoàn thành và các bước đang học dở (tiếng Việt và tiếng Anh)? Không lấy lại được.')) {
+      if (confirm('Xoá hết chữ đã hoàn thành, các bước đang học dở và số đã học (tiếng Việt và tiếng Anh)? Không lấy lại được.')) {
         resetProgress(); corner();
       }
     });
+    view.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => {
+      settings.mathRange = +b.dataset.range; save();
+      view.querySelectorAll('[data-range]').forEach((x) => x.classList.toggle('on', x === b));
+    }));
     view.querySelector('#unlock').addEventListener('change', (e) => { settings.unlockAll = e.target.checked; save(); });
     view.querySelector('#sound').addEventListener('change', (e) => { settings.sound = e.target.checked; save(); play('ting'); });
     const testVi = () => speakParts(ALPHABETS.vi[3].pageParts, 'vi');
