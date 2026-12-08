@@ -45,9 +45,6 @@ export function parentScreen(view, params, { go }) {
         <header class="sheet-head">${houseButton()}<h2>Góc phụ huynh</h2></header>
         <section><h3>Tiến độ</h3>${progressRows}
           <button class="danger" id="reset">Xoá tiến độ học</button></section>
-        <section><h3>Học chữ</h3>
-          <label class="switch"><input type="checkbox" id="unlock" ${settings.unlockAll ? 'checked' : ''}><span>Mở tất cả chữ</span></label>
-          <p class="muted small">Mặc định bé học lần lượt: xong chữ này mới mở chữ sau. Bật để bé chọn chữ nào cũng được trên bản đồ.</p></section>
         <section><h3>Học số và làm toán</h3>
           <div class="row"><span>Số đã học (tô xong hoặc tìm đúng)</span><b>${state.numbers.length}/11</b></div>
           <div class="btn-row seg">Phạm vi làm toán:
@@ -78,7 +75,6 @@ export function parentScreen(view, params, { go }) {
       settings.mathRange = +b.dataset.range; save();
       view.querySelectorAll('[data-range]').forEach((x) => x.classList.toggle('on', x === b));
     }));
-    view.querySelector('#unlock').addEventListener('change', (e) => { settings.unlockAll = e.target.checked; save(); });
     view.querySelector('#sound').addEventListener('change', (e) => { settings.sound = e.target.checked; save(); play('ting'); });
     const testVi = () => speakParts(ALPHABETS.vi[3].pageParts, 'vi');
     const testEn = () => speakParts(ALPHABETS.en[1].pageParts, 'en');

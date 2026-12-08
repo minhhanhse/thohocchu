@@ -4,7 +4,7 @@ Bản web của app iOS "Thỏ học chữ". Chạy trên trình duyệt của i
 
 ## Có gì trong đợt 1
 - **Màn hình chính:** chó con chào bé, chọn Tiếng Việt / English, 3 nút to. Học số và Trò chơi hiện "Sắp có" (đợt 2).
-- **Bản đồ học chữ:** con đường uốn lượn. Chữ đã xong có ⭐, chữ đang học nhún nhảy cạnh chó con, chữ chưa mở có khoá.
+- **Bản đồ học chữ:** con đường uốn lượn. Chữ đã xong có ⭐, chữ đang học nhún nhảy cạnh chó con. Mọi chữ đều mở sẵn, bé chọn chữ nào học cũng được.
 - **Bài học 5 bước**, giống app iPad:
   1. Gặp chữ
   2. Nhận chữ: 6 lượt, 3 lượt chữ thường rồi 3 lượt chữ hoa
@@ -13,7 +13,6 @@ Bản web của app iOS "Thỏ học chữ". Chạy trên trình duyệt của i
   5. Xong: pháo hoa và hoa rơi
 - **Góc phụ huynh:** giữ nút ⚙️ 3 giây, rồi trả lời một phép cộng. Trong đó có:
   - Tiến độ từng ngôn ngữ và nút xoá tiến độ
-  - Công tắc "Mở tất cả chữ"
   - Chỉnh tốc độ và độ cao giọng đọc, thử giọng
   - Bật/tắt âm thanh
   - Nguồn ảnh minh hoạ

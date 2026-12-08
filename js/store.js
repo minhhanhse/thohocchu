@@ -68,18 +68,17 @@ export function recordReview(l, correct) {
   save();
 }
 
-/** Trạng thái trên bản đồ: 'done' | 'progress' | 'new' | 'locked'. */
+/** Trạng thái trên bản đồ: 'done' | 'progress' | 'new'. Mọi chữ đều mở sẵn, bé chọn chữ nào cũng được. */
 export function status(l) {
   if (isCompleted(l)) return 'done';
   if (lessonStep(l) > 0) return 'progress';
-  const all = letters(l.lang);
-  if (settings.unlockAll || l.id === 0 || isCompleted(all[l.id - 1])) return 'new';
-  return 'locked';
+  return 'new';
 }
 
-/** Chữ bé nên học tiếp: chữ đầu tiên chưa hoàn thành mà đã mở. */
+/** Chữ bé nên học tiếp: chữ đang học dở đầu tiên, không thì chữ đầu tiên chưa hoàn thành. */
 export function currentLetter(lang = settings.lang) {
-  return letters(lang).find((l) => { const s = status(l); return s === 'progress' || s === 'new'; }) || null;
+  const list = letters(lang);
+  return list.find((l) => status(l) === 'progress') || list.find((l) => status(l) === 'new') || null;
 }
 
 /** Chữ để ôn trong trò chơi: chữ đã hoàn thành, ưu tiên chữ hay sai hoặc lâu chưa ôn. */
