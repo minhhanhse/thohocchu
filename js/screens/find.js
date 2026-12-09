@@ -6,7 +6,7 @@ import { settings, recordReview, markNumberLearned } from '../store.js';
 import { play, speak, speakParts, buzz } from '../audio.js';
 import { shake } from '../ui/common.js';
 import { fireworks, RISE } from '../ui/effects.js';
-import { gameHeader, setStars, cornerPup, celebrate, timerSet, pickRandom, shuffle } from '../ui/game.js';
+import { gameHeader, setStars, cornerPup, celebrate, timerSet, pickRandom, shuffle, afterPaint } from '../ui/game.js';
 
 const GOAL = 10;
 
@@ -48,8 +48,11 @@ export function findScreen(view, params, { go, setFaded }) {
     const tiles = view.querySelector('.tiles');
     tiles.innerHTML = shuffle(picked).map((p) => `<button class="tile" style="--c:${p.color}" data-id="${p.id}" aria-label="${p.name}">${p.lower}</button>`).join('');
     tiles.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => pick(t)));
-    ask();
+    afterPaint(ask, later);
   }
+
+  // Ô cũ thu nhỏ, mờ đi trước khi đổi sang lượt mới.
+  const leave = () => view.querySelectorAll('.tiles .tile').forEach((t) => t.classList.add('leaving'));
 
   function pick(tile) {
     if (locked) return;
@@ -66,11 +69,13 @@ export function findScreen(view, params, { go, setFaded }) {
         later(750, () => play('boom'));
         later(800, () => celebrate(view, BIG_CELEBRATION[lang]));
         later(1200, () => speak(BIG_CELEBRATION[lang], lang));
+        later(3600, () => leave());
         later(4000, () => { stars = 0; setStars(view, 0); setMood('idle'); newRound(); });
       } else {
         play('woof'); fireworks(3);
         later(RISE * 1000, () => play('boom'));
         later(900, () => speak(pickRandom(LANGS[lang].praises), lang));
+        later(1700, () => leave());
         later(2000, () => { setMood('idle'); newRound(); });
       }
     } else {

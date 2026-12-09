@@ -8,7 +8,7 @@ import { play, speak, speakParts, buzz } from '../audio.js';
 import { illus, shake } from '../ui/common.js';
 import { puppySVG } from '../ui/puppy.js';
 import { fireworks, RISE } from '../ui/effects.js';
-import { gameHeader, setStars, cornerPup, timerSet } from '../ui/game.js';
+import { gameHeader, setStars, cornerPup, timerSet, afterPaint } from '../ui/game.js';
 
 const GOAL = 10;
 
@@ -59,7 +59,8 @@ export function mathScreen(view, params, { go, setFaded }) {
     scene.querySelectorAll('.m-item').forEach((el) => el.addEventListener('click', () => tapItem(el)));
     const lines = mathLines(p, lang);
     view.querySelector('.prompt-btn span').textContent = lines.question;
-    tell(true);
+    const current = round;
+    afterPaint(() => { if (round === current) tell(true); }, later);
   }
 
   function tell(firstTime) {

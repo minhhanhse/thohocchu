@@ -7,6 +7,7 @@ import { play, speak, speakParts, stopSpeaking, buzz, preloadSpeech } from '../a
 import { puppySVG, mountPuppy } from '../ui/puppy.js';
 import { illus, houseButton, shake } from '../ui/common.js';
 import { fireworks, petals, RISE } from '../ui/effects.js';
+import { afterPaint } from '../ui/game.js';
 import { createTraceBoard } from '../trace.js';
 
 const STEPS = [
@@ -120,7 +121,7 @@ const ROUNDS = 6, LOWER_ROUNDS = 3;
 function recognizeStep(el, letter, onNext) {
   const vi = letter.lang === 'vi';
   const alphabet = ALPHABETS[letter.lang];
-  let round = 0, upper = false, locked = false;
+  let round = 0, upper = false, locked = false, gone = false;
   const timers = [];
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
@@ -158,7 +159,7 @@ function recognizeStep(el, letter, onNext) {
     tiles.innerHTML = picked.map((p) => `<button class="tile" style="--c:${p.color}" data-id="${p.id}" aria-label="${p.name}${upper ? ' hoa' : ''}">${upper ? p.upper : p.lower}</button>`).join('');
     tiles.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => pick(t)));
     stars();
-    ask();
+    afterPaint(() => { if (!gone) ask(); }, later);
   }
 
   function pick(tile) {
@@ -172,6 +173,7 @@ function recognizeStep(el, letter, onNext) {
       round++;
       stars();
       later(700, () => speak(letter.praisePhrase(), letter.lang));
+      later(2100, () => { if (round < ROUNDS) el.querySelectorAll('.tiles .tile').forEach((t) => t.classList.add('leaving')); });
       later(2400, () => { setMood('idle'); if (round >= ROUNDS) onNext(); else newRound(); });
     } else {
       play('boing'); buzz();
@@ -184,7 +186,7 @@ function recognizeStep(el, letter, onNext) {
   }
 
   newRound();
-  return () => timers.forEach(clearTimeout);
+  return () => { gone = true; timers.forEach(clearTimeout); };
 }
 
 // ---------- Bước 5: hoàn thành ----------

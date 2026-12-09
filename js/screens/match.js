@@ -7,7 +7,7 @@ import { settings } from '../store.js';
 import { play, speak, speakParts, buzz } from '../audio.js';
 import { illus, shake } from '../ui/common.js';
 import { fireworks, RISE } from '../ui/effects.js';
-import { gameHeader, cornerPup, timerSet, shuffle } from '../ui/game.js';
+import { gameHeader, cornerPup, timerSet, shuffle, afterPaint } from '../ui/game.js';
 
 const KINDS = ['letterPicture', 'upperLower', 'numberObjects', 'shadow'];
 const LINE_COLORS = ['#ff7373', '#40a6f2', '#33b859', '#a673f2'];
@@ -84,7 +84,7 @@ export function matchScreen(view, params, { go, setFaded }) {
     board.querySelector('.right').innerHTML = order.map((id) => cardHTML(pairs[id], 'right')).join('');
     board.querySelectorAll('.m-card').forEach(bindCard);
     draw();
-    speak(PROMPTS[kind][lang], lang);
+    afterPaint(() => { if (KINDS[kindIndex] === kind) speak(PROMPTS[kind][lang], lang); }, later);
   }
 
   const center = (el, side) => {

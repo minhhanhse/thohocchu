@@ -142,6 +142,11 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 .tiles { width: 100%; max-width: 640px; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 3vw, 18px); }
 .tile { aspect-ratio: 1 / 0.95; max-height: 170px; border-radius: 28px; background: var(--c); color: #fff; font-family: var(--hand); font-weight: 700; font-size: clamp(56px, 14vw, 90px); text-shadow: 0 2px 2px rgba(0,0,0,0.15); box-shadow: 0 4px 8px color-mix(in srgb, var(--c) 55%, transparent); transition: transform 0.3s cubic-bezier(.3,1.6,.5,1); }
 .tile.correct { transform: scale(1.2); }
+.tiles .tile { animation: tileIn 0.32s cubic-bezier(.3,1.5,.5,1) backwards; }
+.tiles .tile:nth-child(2) { animation-delay: 0.05s; } .tiles .tile:nth-child(3) { animation-delay: 0.1s; }
+.tiles .tile.leaving { animation: tileOut 0.25s ease-in forwards; }
+@keyframes tileIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes tileOut { to { opacity: 0; transform: scale(0.7); } }
 .star-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; }
 .star-group { display: flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.7); font-size: clamp(30px, 7vw, 40px); }
 .star-group .hand { min-width: 40px; text-align: center; }

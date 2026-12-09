@@ -76,5 +76,13 @@ export function timerSet() {
   return later;
 }
 
+/**
+ * Chạy fn sau khi trình duyệt đã vẽ xong màn mới. Safari trên iPad có lúc kẹt khung hình khi
+ * gọi speechSynthesis.speak ngay sau khi đổi ô, làm bé nghe câu hỏi mới mà vẫn thấy ô cũ.
+ */
+export function afterPaint(fn, later = (ms, f) => setTimeout(f, ms), ms = 180) {
+  requestAnimationFrame(() => requestAnimationFrame(() => later(ms, fn)));
+}
+
 export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pickRandom = (a) => a[Math.floor(Math.random() * a.length)];
