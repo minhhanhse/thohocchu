@@ -33,6 +33,13 @@ Bản web của app iOS "Thỏ học chữ". Chạy trên trình duyệt của i
   - Tô chữ tự do.
 - **Góc phụ huynh:** thêm số đã học và phạm vi làm toán (trong 5 hoặc 10).
 
+## Từ vựng (5 chữ đầu)
+- Cuối bài, tô xong chữ hoa thì sang trang từ vựng (trước màn chúc mừng): 5 thẻ hình, chữ đang học tô màu trong từ.
+  - Tiếng Việt (a, ă, â, b, c): từ có chứa chữ đó, ví dụ a: lá, con gà, con cá, ngôi nhà, bông hoa.
+  - Tiếng Anh (a–e): từ bắt đầu bằng chữ đó, ví dụ d: dog, duck, drum, dinosaur, doughnut.
+- Máy đọc lần lượt từng thẻ, sau đó bé chạm thẻ nào thì nghe từ đó; nghe hết thì nút "Tiếp" sáng lên, bấm để tới màn chúc mừng.
+- Danh sách từ nằm trong `VOCAB` ở `js/data/letters.js`; thêm chữ khác chỉ cần thêm vào đó.
+
 ## Chạy thử trên máy Mac
 Mở Terminal trong thư mục này và chạy:
 

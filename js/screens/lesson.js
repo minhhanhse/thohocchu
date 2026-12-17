@@ -18,7 +18,7 @@ export function lessonScreen(view, params, { go, setFaded }) {
   const alphabet = ALPHABETS[params.lang] || ALPHABETS.vi;
   let letter = alphabet[params.id] || alphabet[0];
   let step = lessonStep(letter) || 1;
-  let stepCleanup = null;
+  let stepCleanup = null, vocabSeen = false;
   const timers = [];
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
@@ -64,6 +64,9 @@ export function lessonScreen(view, params, { go, setFaded }) {
     else if (step === 3 || step === 4) {
       const board = createTraceBoard(el, { letter, uppercase: step === 4, onDone: () => goTo(step + 1) });
       stepCleanup = () => board.destroy();
+    } else if (letter.vocab.length && !vocabSeen) {
+      // Cuối bài: xem từ vựng của chữ vừa học rồi mới tới màn chúc mừng.
+      stepCleanup = vocabPage(el, letter, () => { vocabSeen = true; show(); });
     } else stepCleanup = doneStep(el, letter, next(), startNext, () => go('map'));
   }
 
@@ -78,6 +81,7 @@ export function lessonScreen(view, params, { go, setFaded }) {
     const n = next();
     if (!n) return;
     letter = n;
+    vocabSeen = false;
     step = lessonStep(letter) || 1;
     history.replaceState(null, '', `#lesson/${letter.lang}/${letter.id}`);
     saveStep();
@@ -110,16 +114,11 @@ function meetStep(el, letter, onNext) {
     buzz(); speak(letter.word, letter.lang);
     photo.classList.remove('spin'); void photo.offsetWidth; photo.classList.add('spin');
   });
-  let vocabCleanup = null;
-  nextBtn.addEventListener('click', () => {
-    play('pop');
-    // Chữ có từ vựng: xem trang từ vựng rồi mới sang bước nhận chữ.
-    if (letter.vocab.length) { stopSpeaking(); vocabCleanup = vocabPage(el, letter, onNext); } else onNext();
-  });
-  return () => { clearTimeout(t); if (vocabCleanup) vocabCleanup(); };
+  nextBtn.addEventListener('click', () => { play('pop'); onNext(); });
+  return () => clearTimeout(t);
 }
 
-// ---------- Trang từ vựng (trong bước 1) ----------
+// ---------- Trang từ vựng (cuối bài, trước màn chúc mừng) ----------
 // 5 thẻ hình, chữ đang học được tô màu trong từ. Máy đọc lần lượt từng thẻ một lượt,
 // sau đó bé chạm thẻ nào thì nghe từ đó. Nút "Tiếp" sáng lên khi đã nghe hết.
 
