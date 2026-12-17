@@ -380,3 +380,20 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Từ vựng (trong bước gặp chữ) */
+.vocab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 3vh, 26px); padding: 10px clamp(12px, 4vw, 40px) calc(130px + var(--safe-b)); width: 100%; }
+.vocab-title b { color: var(--c); background: #fff; border-radius: 12px; padding: 0 10px; margin-left: 4px; }
+.vocab-grid { width: 100%; max-width: 900px; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 2vw, 18px); }
+.vocab-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: clamp(10px, 2vh, 18px) 6px; border-radius: 26px; background: #fffaed; border: 5px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+.vocab-card .v-pic { font-size: clamp(48px, min(11vw, 13vh), 96px); line-height: 1.1; }
+.vocab-card .v-word { font-family: var(--hand); font-weight: 700; font-size: clamp(20px, 3.4vw, 34px); color: var(--brown); line-height: 1.15; text-align: center; }
+.vocab-card .v-word b { color: var(--c); font-size: 1.25em; }
+.vocab-card .v-tick { position: absolute; top: -10px; right: -8px; width: 34px; height: 34px; border-radius: 50%; background: #59c26b; color: #fff; font-weight: 900; display: grid; place-items: center; border: 3px solid #fff; transform: scale(0); transition: transform 0.25s cubic-bezier(.3,1.6,.5,1); }
+.vocab-card.heard .v-tick { transform: scale(1); }
+.vocab-card.bounce { animation: popOnce 0.5s ease; border-color: var(--c); }
+@media (max-width: 700px) {
+  .vocab-grid { grid-template-columns: repeat(6, 1fr); }
+  .vocab-card { grid-column: span 2; }
+  .vocab-card:nth-child(4) { grid-column: 2 / span 2; }
+}

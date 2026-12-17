@@ -1,6 +1,6 @@
 // Lưu sẵn toàn bộ app (kể cả ảnh) để chạy được khi không có mạng.
 // Đổi VERSION mỗi khi cập nhật app để máy tải bản mới.
-const VERSION = 'thohocchu-web-7';
+const VERSION = 'thohocchu-web-8';
 const FILES = [
   "./",
   "css/app.css",
