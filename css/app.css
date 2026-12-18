@@ -412,11 +412,16 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 .vocab-card.eaten { opacity: 0; transition: transform 0.5s ease-in, opacity 0.5s ease-in 0.15s; z-index: 5; }
 .v-stars { font-size: 38px; letter-spacing: 6px; }
 .vocab .next-btn { position: absolute; }
-.feed-row { width: 100%; max-width: 1000px; display: flex; align-items: center; gap: clamp(12px, 3vw, 30px); }
-.feed-row .feed-cards { flex: 1; }
-.feed-pup { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; }
+.feed-row { width: 100%; max-width: 1060px; display: flex; align-items: center; gap: clamp(24px, 6vw, 70px); }
+.feed-row { justify-content: space-between; max-width: 1120px; }
+.feed-row .feed-cards { flex: 0 1 700px; }
+/* Góc riêng của chó con: tấm thảm có viền, tách hẳn khỏi các thẻ. */
+.feed-pup { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;
+  padding: 30px 26px 20px; border-radius: 34px; background: rgba(255, 246, 228, 0.92);
+  border: 5px dashed #ffb86b; box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+.feed-pup::before { content: '🏠'; position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 40px; }
 .feed-pup .bowl { width: 130px; height: 34px; margin-top: -14px; border-radius: 0 0 70px 70px; background: linear-gradient(#ff8c8c, #e05e5e); border-top: 6px solid #ffb3b3; }
-.feed-pup .bubble { position: absolute; top: -34px; left: -34px; width: 84px; height: 84px; padding: 10px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15); display: grid; place-items: center; transform: scale(0); transition: transform 0.3s cubic-bezier(.3,1.6,.5,1); }
+.feed-pup .bubble { position: absolute; top: -30px; left: -44px; width: 84px; height: 84px; padding: 10px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15); display: grid; place-items: center; transform: scale(0); transition: transform 0.3s cubic-bezier(.3,1.6,.5,1); }
 .feed-pup .bubble.show { transform: scale(1); }
 .feed-pup .bubble .v-emoji { font-size: 50px; line-height: 1; }
 .feed-pup .bubble::after { content: ''; position: absolute; right: 6px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
@@ -424,8 +429,13 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 @keyframes chomp { 50% { transform: scale(1.06, 0.94) translateY(4px); } }
 @media (max-width: 700px) {
   .v-phases { gap: 5px; } .v-phases span { padding: 5px 9px; }
-  .feed-row { flex-direction: column-reverse; }
-  .feed-pup .bubble { left: auto; right: -70px; top: 0; }
+  .feed-row { flex-direction: column; gap: 26px; }
+  .feed-row .feed-cards { flex: none; width: 100%; }
+  .feed-row { align-items: center; }
+  .feed-pup { padding: 18px 30px 10px; }
+  .feed-pup .puppy { width: 96px; height: auto; }
+  .feed-pup .bowl { width: 100px; }
+  .feed-pup .bubble { left: auto; right: -60px; top: -10px; }
   .vocab-card .v-pic { width: clamp(70px, 24vw, 120px); }
 }
 /* Hộp từ vựng */
