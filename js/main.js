@@ -9,6 +9,7 @@ import { parentScreen } from './screens/parent.js';
 import { numbersScreen, numberScreen } from './screens/numbers.js';
 import { gamesScreen } from './screens/games.js';
 import { findScreen } from './screens/find.js';
+import { fillScreen } from './screens/fill.js';
 import { memoryScreen } from './screens/memory.js';
 import { balloonScreen } from './screens/balloon.js';
 import { matchScreen } from './screens/match.js';
@@ -26,7 +27,7 @@ const SCREENS = {
   home: homeScreen, map: mapScreen, lesson: lessonScreen, parent: parentScreen,
   numbers: numbersScreen, number: numberScreen, games: gamesScreen,
   find: findScreen, memory: memoryScreen, balloon: balloonScreen, match: matchScreen, math: mathScreen, trace: traceScreen,
-  vocabbox: vocabBoxScreen,
+  vocabbox: vocabBoxScreen, fill: fillScreen,
 };
 
 /** Chuyển màn: go('map'), go('lesson', { lang, id }), go('find', { kind: 'numbers', back: 'numbers' }), go('home'). */

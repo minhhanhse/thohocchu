@@ -18,6 +18,7 @@ export function gamesScreen(view, params, { go, setFaded }) {
     { id: 'find', title: vi ? 'Tìm chữ' : 'Find', sub: vi ? 'Nghe và chọn chữ' : 'Listen and choose', c: '#73c7f2', icon: '🔍' },
     { id: 'match', title: vi ? 'Nối hình' : 'Match', sub: vi ? 'Nối từng cặp' : 'Draw a line', c: '#8cd980', icon: '<span class="gi-match"><i class="hand">b</i>〰<i>🐄</i></span>' },
     { id: 'math', title: vi ? 'Làm toán' : 'Maths', sub: vi ? 'Cộng trừ bằng hình' : 'Add and take away', c: '#ff9e4d', icon: `<span class="gi-math">${tower(2, 16)}<b>+</b>${tower(1, 16)}</span>` },
+    { id: 'fill', title: vi ? 'Điền chữ' : 'Fill in', sub: vi ? 'Chữ nào còn thiếu?' : 'Missing letter', c: '#5fcfb0', icon: '<span class="gi-fill">?o</span>' },
     { id: 'vocabbox', title: vi ? 'Hộp từ vựng' : 'Word box', sub: vi ? 'Mở hộp, nghe từ' : 'Open and listen', c: '#ff8cd9', icon: '🎁' },
     { id: 'trace', title: vi ? 'Tô chữ tự do' : 'Free tracing', sub: vi ? 'Tô chữ nào cũng được' : 'Any letter', c: '#fad94d', icon: '✏️' },
   ];

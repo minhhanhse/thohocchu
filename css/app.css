@@ -462,3 +462,19 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 .vbox.open .lid { transform: translate(-58%, 250%) rotate(-14deg); }
 .vbox:not(.open) { animation: wiggle 2.2s ease-in-out infinite; }
 @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-4deg); } 90% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
+
+/* Điền chữ: ảnh + từ thiếu một chữ, chọn chữ đúng trong 3 ô */
+.screen-fill .recognize { padding-top: 20px; gap: clamp(14px, 3vh, 24px); }
+.fill-card { display: flex; align-items: center; gap: clamp(16px, 4vw, 36px); padding: 16px 30px 16px 16px; border-radius: 30px; background: #fff8ec; box-shadow: 0 6px 14px rgba(0,0,0,0.12); border: 5px solid #fff; transition: transform 0.25s, opacity 0.25s; }
+.fill-card.leaving { transform: scale(0.85); opacity: 0; }
+.fill-pic .v-photo, .fill-pic .v-art { width: clamp(120px, 26vmin, 200px); height: clamp(120px, 26vmin, 200px); display: block; }
+.fill-pic .v-emoji { font-size: clamp(90px, 20vmin, 150px); line-height: 1; }
+.fill-word { display: flex; align-items: flex-end; font-family: var(--hand); font-weight: 700; font-size: clamp(56px, 12vmin, 96px); color: #5b3a29; line-height: 1.1; }
+.fill-word .gap { width: 0.35em; }
+.fill-word .blank { display: inline-grid; place-items: center; min-width: 0.9em; height: 1.1em; margin: 0 4px; border-radius: 16px; border: 5px dashed #ffb86b; color: #ffb86b; background: #fff; font-size: 0.8em; animation: blankPulse 1.2s ease-in-out infinite; }
+.fill-word .filled { color: var(--c); animation: popOnce 0.5s ease; }
+@keyframes blankPulse { 50% { transform: scale(1.08); } }
+.gi-fill { font-family: var(--hand); font-weight: 700; font-size: 30px; }
+@media (max-width: 700px) {
+  .fill-card { flex-direction: column; padding: 14px 20px; gap: 6px; }
+}
