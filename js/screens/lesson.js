@@ -1,7 +1,7 @@
 // Bài học một chữ, 5 bước liền mạch:
 // 1 gặp chữ → 2 nhận chữ (3 lượt chữ thường + 3 lượt chữ hoa) → 3 tô chữ thường → 4 tô chữ hoa → 5 xong.
 // Bước đang học dở được lưu; mở lại thì vào đúng bước đó.
-import { ALPHABETS, LANGS, confusable, splitWord } from '../data/letters.js';
+import { ALPHABETS, LANGS, confusable } from '../data/letters.js';
 import { isCompleted, lessonStep, setLessonStep, complete, recordReview } from '../store.js';
 import { play, speak, speakParts, stopSpeaking, buzz, preloadSpeech } from '../audio.js';
 import { puppySVG, mountPuppy } from '../ui/puppy.js';
@@ -9,6 +9,7 @@ import { illus, houseButton, shake } from '../ui/common.js';
 import { fireworks, petals, RISE } from '../ui/effects.js';
 import { afterPaint } from '../ui/game.js';
 import { createTraceBoard } from '../trace.js';
+import { vocabLesson } from './vocab.js';
 
 const STEPS = [
   { n: 1, icon: '👀' }, { n: 2, icon: '🔍' }, { n: 3, glyph: 'lower' }, { n: 4, glyph: 'upper' }, { n: 5, icon: '⭐' },
@@ -66,7 +67,7 @@ export function lessonScreen(view, params, { go, setFaded }) {
       stepCleanup = () => board.destroy();
     } else if (letter.vocab.length && !vocabSeen) {
       // Cuối bài: xem từ vựng của chữ vừa học rồi mới tới màn chúc mừng.
-      stepCleanup = vocabPage(el, letter, () => { vocabSeen = true; show(); });
+      stepCleanup = vocabLesson(el, letter, () => { vocabSeen = true; show(); });
     } else stepCleanup = doneStep(el, letter, next(), startNext, () => go('map'));
   }
 
@@ -116,58 +117,6 @@ function meetStep(el, letter, onNext) {
   });
   nextBtn.addEventListener('click', () => { play('pop'); onNext(); });
   return () => clearTimeout(t);
-}
-
-// ---------- Trang từ vựng (cuối bài, trước màn chúc mừng) ----------
-// 5 thẻ hình, chữ đang học được tô màu trong từ. Máy đọc lần lượt từng thẻ một lượt,
-// sau đó bé chạm thẻ nào thì nghe từ đó. Nút "Tiếp" sáng lên khi đã nghe hết.
-
-function vocabPage(el, letter, onNext) {
-  const vi = letter.lang === 'vi';
-  const timers = [];
-  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  let auto = true;
-  const heard = new Set();
-  const wordHTML = (w) => splitWord(w, letter).map(({ ch, hit }) => hit ? `<b>${ch}</b>` : ch).join('');
-  el.innerHTML = `
-    <div class="vocab" style="--c:${letter.color}">
-      <button class="vocab-title prompt-btn small" aria-label="Nghe lại">🔊 <span>${vi ? `Từ có chữ <b class="hand">${letter.lower}</b>` : `Words with <b class="hand">${letter.lower}</b>`}</span></button>
-      <div class="vocab-grid">${letter.vocab.map((v, i) => `
-        <button class="vocab-card" data-i="${i}" aria-label="${v.word}">
-          <span class="v-pic" aria-hidden="true">${v.emoji}</span>
-          <span class="v-word">${wordHTML(v.word)}</span>
-          <span class="v-tick" aria-hidden="true">✓</span>
-        </button>`).join('')}
-      </div>
-      <button class="next-btn" disabled>${vi ? 'Tiếp' : 'Next'} ▶</button>
-    </div>`;
-  const cards = [...el.querySelectorAll('.vocab-card')];
-  const nextBtn = el.querySelector('.next-btn');
-  const unlock = () => { if (nextBtn.disabled) { nextBtn.disabled = false; nextBtn.classList.add('ready'); } };
-  const mark = (i) => {
-    heard.add(i);
-    cards[i].classList.add('heard');
-    if (heard.size === cards.length) unlock();
-  };
-  const bounce = (card) => { cards.forEach((c) => c.classList.remove('bounce')); void card.offsetWidth; card.classList.add('bounce'); };
-
-  // Đọc giới thiệu rồi lần lượt từng thẻ.
-  speak(letter.vocabIntro, letter.lang);
-  cards.forEach((card, i) => later(2200 + i * 1900, () => {
-    if (!auto) return;
-    bounce(card); mark(i);
-    speak(letter.vocab[i].word, letter.lang);
-  }));
-  later(2200 + cards.length * 1900, () => { auto = false; unlock(); });
-
-  cards.forEach((card, i) => card.addEventListener('click', () => {
-    auto = false;
-    buzz(); bounce(card); mark(i);
-    speak(letter.vocab[i].word, letter.lang);
-  }));
-  el.querySelector('.vocab-title').addEventListener('click', () => { auto = false; speak(letter.vocabIntro, letter.lang); });
-  nextBtn.addEventListener('click', () => { play('pop'); onNext(); });
-  return () => timers.forEach(clearTimeout);
 }
 
 // ---------- Bước 2: nhận chữ ----------

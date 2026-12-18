@@ -14,6 +14,7 @@ import { balloonScreen } from './screens/balloon.js';
 import { matchScreen } from './screens/match.js';
 import { mathScreen } from './screens/math.js';
 import { traceScreen } from './screens/freetrace.js';
+import { vocabBoxScreen } from './screens/vocab.js';
 
 initBackground(document.getElementById('bg'));
 initEffects(document.getElementById('fx'));
@@ -25,6 +26,7 @@ const SCREENS = {
   home: homeScreen, map: mapScreen, lesson: lessonScreen, parent: parentScreen,
   numbers: numbersScreen, number: numberScreen, games: gamesScreen,
   find: findScreen, memory: memoryScreen, balloon: balloonScreen, match: matchScreen, math: mathScreen, trace: traceScreen,
+  vocabbox: vocabBoxScreen,
 };
 
 /** Chuyển màn: go('map'), go('lesson', { lang, id }), go('find', { kind: 'numbers', back: 'numbers' }), go('home'). */

@@ -237,6 +237,7 @@ const EFFECTS = {
   fanfare: () => { [784, 988, 1175].forEach((f, i) => tone(f, i * 0.12, 0.12)); tone(1568, 0.36, 0.35); },
   boing: () => tone(300, 0, 0.35, { glide: 140, gain: 0.8 }),
   boom: () => { tone(90, 0, 0.4, { glide: 45, gain: 0.9 }); noise(0.02, 0.5, 0.6); },
+  nom: () => { tone(520, 0, 0.07, { glide: 260, type: 'triangle' }); tone(560, 0.13, 0.07, { glide: 280, type: 'triangle' }); tone(600, 0.26, 0.08, { glide: 300, type: 'triangle' }); },
   woof: () => { tone(420, 0, 0.12, { glide: 260, type: 'triangle', gain: 0.8 }); tone(460, 0.2, 0.12, { glide: 280, type: 'triangle', gain: 0.8 }); },
 };
 

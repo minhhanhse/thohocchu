@@ -1,3 +1,5 @@
+import { vocabFor } from './vocab.js';
+
 // Bảng chữ cái tiếng Việt / tiếng Anh, cách đọc, từ ví dụ, ảnh minh hoạ.
 // Chuyển từ Letter.swift và Illustration.swift của app iPad.
 
@@ -68,25 +70,6 @@ const PHOTO = {
   'turtle': 'turtle', 'umbrella': 'umbrella', 'whale': 'whale', 'fox': 'fox', 'zebra': 'zebra',
 };
 
-// Từ vựng (5 chữ đầu): mỗi chữ 5 từ quen thuộc kèm hình.
-// Tiếng Việt: từ có chứa chữ đó (cách dạy ở mẫu giáo). Tiếng Anh: từ bắt đầu bằng chữ đó.
-const VOCAB = {
-  vi: {
-    'a': [['lá', '🍃'], ['con gà', '🐔'], ['con cá', '🐟'], ['ngôi nhà', '🏠'], ['bông hoa', '🌸']],
-    'ă': [['trăng', '🌙'], ['khăn', '🧣'], ['mắt', '👀'], ['bắp ngô', '🌽'], ['cái cặp', '🎒']],
-    'â': [['ấm trà', '🫖'], ['cây', '🌳'], ['con gấu', '🐻'], ['đám mây', '☁️'], ['quả dâu', '🍓']],
-    'b': [['con bò', '🐄'], ['quả bóng', '⚽'], ['bánh mì', '🥖'], ['con bướm', '🦋'], ['bút chì', '✏️']],
-    'c': [['con cá', '🐟'], ['con cua', '🦀'], ['cà rốt', '🥕'], ['quả cam', '🍊'], ['cốc sữa', '🥛']],
-  },
-  en: {
-    'a': [['apple', '🍎'], ['ant', '🐜'], ['alligator', '🐊'], ['aeroplane', '✈️'], ['avocado', '🥑']],
-    'b': [['bear', '🧸'], ['ball', '⚽'], ['banana', '🍌'], ['bus', '🚌'], ['bee', '🐝']],
-    'c': [['cat', '🐱'], ['car', '🚗'], ['cake', '🎂'], ['cow', '🐄'], ['carrot', '🥕']],
-    'd': [['dog', '🐶'], ['duck', '🦆'], ['drum', '🥁'], ['dinosaur', '🦕'], ['doughnut', '🍩']],
-    'e': [['elephant', '🐘'], ['egg', '🥚'], ['eagle', '🦅'], ['envelope', '✉️'], ['engine', '🚂']],
-  },
-};
-
 /** Chữ cái gốc, bỏ dấu thanh nhưng giữ ă, â, ê, ô, ơ, ư, đ ("á" → "a", "ấ" → "â"). */
 export function baseLetter(ch) {
   return ch.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC').toLowerCase();
@@ -115,8 +98,7 @@ function make(lang, id, lower, sound, word, emoji) {
     },
     pageParts: [[sound, 350], [sound, 350], [sound, 600], [word, 100]],
     name: vi ? `Chữ ${sound}` : `Letter ${upper}`,
-    vocab: (VOCAB[lang][lower] || []).map(([w, e]) => ({ word: w, emoji: e })),
-    vocabIntro: vi ? `Cùng học từ có chữ ${sound} nào!` : `Words with ${sound}!`,
+    vocab: vocabFor(lang, lower),
   };
 }
 
