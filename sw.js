@@ -1,6 +1,7 @@
 // Lưu sẵn toàn bộ app (kể cả ảnh) để chạy được khi không có mạng.
 // Đổi VERSION mỗi khi cập nhật app để máy tải bản mới.
-const VERSION = 'thohocchu-web-12';
+// cache: 'reload' = luôn tải file mới từ mạng, không lấy bản cũ trình duyệt còn giữ (GitHub cho giữ 10 phút).
+const VERSION = 'thohocchu-web-13';
 const FILES = [
   "./",
   "css/app.css",
@@ -108,7 +109,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
