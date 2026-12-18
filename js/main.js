@@ -71,7 +71,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (hadController && !reloaded) { reloaded = true; location.reload(); }
   });
   navigator.serviceWorker.register('sw.js').then((r) => {
-    r.update();
+    r.update().catch(() => {});
     // Mở lại app từ màn hình chính (không tải lại trang): cũng kiểm tra bản mới.
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
   }).catch(() => {});
