@@ -68,15 +68,19 @@ export function findScreen(view, params, { go, setFaded }) {
         play('fanfare'); fireworks(8);
         later(750, () => play('boom'));
         later(800, () => celebrate(view, BIG_CELEBRATION[lang]));
-        later(1200, () => speak(BIG_CELEBRATION[lang], lang));
-        later(3600, () => leave());
-        later(4000, () => { stars = 0; setStars(view, 0); setMood('idle'); newRound(); });
+        // Đọc hết lời chúc mừng rồi mới sang lượt mới.
+        later(1200, () => speak(BIG_CELEBRATION[lang], lang).then(() => later(900, () => {
+          leave();
+          later(300, () => { stars = 0; setStars(view, 0); setMood('idle'); newRound(); });
+        })));
       } else {
         play('woof'); fireworks(3);
         later(RISE * 1000, () => play('boom'));
-        later(900, () => speak(pickRandom(LANGS[lang].praises), lang));
-        later(1700, () => leave());
-        later(2000, () => { setMood('idle'); newRound(); });
+        // Đọc hết lời khen, nghỉ một chút, rồi mới đổi ô và hỏi câu mới.
+        later(900, () => speak(pickRandom(LANGS[lang].praises), lang).then(() => later(600, () => {
+          leave();
+          later(300, () => { setMood('idle'); newRound(); });
+        })));
       }
     } else {
       play('boing'); buzz();

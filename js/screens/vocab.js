@@ -109,11 +109,9 @@ export function vocabLesson(el, letter, onDone) {
         c.classList.add('correct', 'heard');
         body.querySelectorAll('.v-stars span')[round].textContent = '⭐';
         round++;
-        later(500, () => speak(pickRandom(LANGS[lang].praises), lang));
-        if (round >= ROUNDS) {
-          fireworks(4); later(RISE * 1000, () => play('boom'));
-          later(2400, next);
-        } else later(1900, newRound);
+        if (round >= ROUNDS) { fireworks(4); later(RISE * 1000, () => play('boom')); }
+        // Đọc hết lời khen rồi mới sang lượt mới.
+        later(500, () => speak(pickRandom(LANGS[lang].praises), lang).then(() => later(600, round >= ROUNDS ? next : newRound)));
       } else {
         buzz(); play('boing'); shake(c);
         later(300, () => speakParts([[LANGS[lang].tryAgain, 250], [L.touch(target().word), 100]], lang));
@@ -198,12 +196,13 @@ export function vocabLesson(el, letter, onDone) {
         later(1100, () => pupBox.classList.remove('chomp'));
         body.querySelectorAll('.v-stars span')[round].textContent = '⭐';
         round++;
-        later(700, () => speakParts([[L.yum, 200], [target2(), 100]], lang));
-        if (round >= ROUNDS) {
+        const last = round >= ROUNDS;
+        if (last) {
           later(900, () => { fireworks(6); play('woof'); });
           later(900 + RISE * 1000, () => play('boom'));
-          later(3600, next);
-        } else later(2600, newRound);
+        }
+        // Đọc hết "Ngon quá! …" rồi mới sang lượt mới.
+        later(700, () => speakParts([[L.yum, 200], [target2(), 100]], lang).then(() => later(last ? 1200 : 600, last ? next : newRound)));
       } else {
         buzz(); play('boing'); shake(c); setMood('think');
         c.style.transform = '';

@@ -177,9 +177,12 @@ function recognizeStep(el, letter, onNext) {
       fireworks(3);
       round++;
       stars();
-      later(700, () => speak(letter.praisePhrase(), letter.lang));
-      later(2100, () => { if (round < ROUNDS) el.querySelectorAll('.tiles .tile').forEach((t) => t.classList.add('leaving')); });
-      later(2400, () => { setMood('idle'); if (round >= ROUNDS) onNext(); else newRound(); });
+      // Đọc hết lời khen rồi mới đổi ô (hoặc sang bước sau).
+      later(700, () => speak(letter.praisePhrase(), letter.lang).then(() => {
+        if (gone) return;
+        later(600, () => { if (round < ROUNDS) el.querySelectorAll('.tiles .tile').forEach((t) => t.classList.add('leaving')); });
+        later(900, () => { if (gone) return; setMood('idle'); if (round >= ROUNDS) onNext(); else newRound(); });
+      }));
     } else {
       play('boing'); buzz();
       recordReview(letter, false);

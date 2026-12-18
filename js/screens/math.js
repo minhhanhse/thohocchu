@@ -135,8 +135,12 @@ export function mathScreen(view, params, { go, setFaded }) {
       setMood('happy');
       play('woof'); fireworks(stars === GOAL ? 8 : 4);
       later(RISE * 1000, () => play('boom'));
-      later(900, () => { if (round === current) speakParts([[LANGS[lang].praises[0], 300], [mathLines(problem, lang).solved, 100]], lang); });
-      later(4200, () => { if (round === current) { setMood('idle'); newProblem(); } });
+      // Đọc hết lời khen và phép tính rồi mới sang bài mới.
+      later(900, () => {
+        if (round !== current) return;
+        speakParts([[LANGS[lang].praises[0], 300], [mathLines(problem, lang).solved, 100]], lang)
+          .then(() => later(800, () => { if (round === current) { setMood('idle'); newProblem(); } }));
+      });
     } else {
       buzz(); play('boing');
       shake(tile);
