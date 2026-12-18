@@ -37,7 +37,7 @@ export const NUMBERS = { vi: NAMES.vi.map((_, n) => make('vi', n)), en: NAMES.en
 /** Cặp số dễ nhầm, không cho xuất hiện cùng lượt. */
 export const CONFUSABLE_NUMBERS = [['6', '9'], ['1', '7']];
 
-/** Đồ vật trong câu toán (chỉ số 1…10). edible: chó con "ăn mất", không thì "mang đi". */
+/** Đồ vật trong câu toán (chỉ số 1…10). edible: thỏ con "ăn mất", không thì "mang đi". */
 export const NOUNS = [
   null,
   { vi: 'quả táo', cls: 'quả', en: 'apple', ens: 'apples', edible: true },
@@ -76,7 +76,7 @@ export function mathLines(p, lang) {
   }
   return {
     intro: vi ? `Có ${nounPhrase(p.object, p.a, lang)}.` : `There are ${nounPhrase(p.object, p.a, lang)}.`,
-    story: vi ? `Chó con ${noun.edible ? 'ăn mất' : 'mang đi'} ${B} ${noun.cls}.` : `The puppy ${noun.edible ? 'ate' : 'took away'} ${B}.`,
+    story: vi ? `Thỏ con ${noun.edible ? 'ăn mất' : 'mang đi'} ${B} ${noun.cls}.` : `The bunny ${noun.edible ? 'ate' : 'took away'} ${B}.`,
     question: vi ? `Còn lại mấy ${noun.cls}?` : 'How many are left?',
     solved: vi ? `${cap(A)} bớt ${B} còn ${C}!` : `${cap(A)} take away ${B} is ${C}!`,
   };

@@ -1,12 +1,11 @@
-// Trò "Làm toán" cho bé 3 tuổi: cộng bằng hình (gộp hai nhóm) và trừ bằng câu chuyện chó con
-// (chó con chạy tới ăn mất / mang đi bớt), trong phạm vi 5 (hoặc 10, chỉnh ở góc phụ huynh).
+// Trò "Làm toán" cho bé 3 tuổi: cộng bằng hình (gộp hai nhóm) và trừ bằng câu chuyện thỏ con
+// (đầu tiên chỉ hiện số đồ vật ban đầu, rồi thỏ con chạy tới ăn mất / mang đi từng cái), trong phạm vi 5 (hoặc 10, chỉnh ở góc phụ huynh).
 // Bé chọn đáp án trong 3 ô số to; có nút "Đếm cùng nhau". Sai thì gợi ý đếm cùng, không chê.
 import { LANGS } from '../data/letters.js';
-import { NUMBERS, randomProblem, mathChoices, mathLines, nounPhrase } from '../data/numbers.js';
+import { NUMBERS, NOUNS, randomProblem, mathChoices, mathLines, nounPhrase } from '../data/numbers.js';
 import { settings } from '../store.js';
 import { play, speak, speakParts, buzz } from '../audio.js';
 import { illus, shake } from '../ui/common.js';
-import { puppySVG } from '../ui/puppy.js';
 import { fireworks, RISE } from '../ui/effects.js';
 import { gameHeader, setStars, cornerPup, timerSet, afterPaint } from '../ui/game.js';
 
@@ -28,9 +27,9 @@ export function mathScreen(view, params, { go, setFaded }) {
       <div class="math-choices tiles"></div>
       <button class="pill-btn count-btn">🖐 ${vi ? 'Đếm cùng nhau' : 'Count together'}</button>
     </div>
-    <div class="thief" aria-hidden="true">${puppySVG({ mood: 'happy', variant: 'tan', size: 120 })}</div>`;
+    <div class="bunny" aria-hidden="true"><span>🐇</span></div>`;
   const setMood = cornerPup(view);
-  const scene = view.querySelector('.math-scene'), thief = view.querySelector('.thief');
+  const scene = view.querySelector('.math-scene'), bunny = view.querySelector('.bunny');
   view.querySelector('.house-btn').addEventListener('click', () => { play('pop'); go(params.back || 'games'); });
   view.querySelector('.prompt-btn').addEventListener('click', () => { if (problem.kind === 'sub' && !taken) return; tell(false); });
   view.querySelector('.count-btn').addEventListener('click', () => { play('pop'); countTogether(); });
@@ -51,14 +50,17 @@ export function mathScreen(view, params, { go, setFaded }) {
       scene.innerHTML = `<div class="group">${Array.from({ length: total }, (_, i) => item(i)).join('')}</div>`;
     }
     scene.classList.remove('merged');
-    view.querySelector('.math-eq').textContent = `${p.a} ${p.kind === 'add' ? '+' : '−'} ${p.b} = ?`;
+    // Toán trừ: lúc đầu chỉ hiện số ban đầu (5), thỏ ăn xong mới hiện "5 − 2 = ?".
+    view.querySelector('.math-eq').textContent = p.kind === 'add' ? `${p.a} + ${p.b} = ?` : `${p.a}`;
+    bunny.className = 'bunny'; bunny.removeAttribute('style');
     const tiles = view.querySelector('.math-choices');
     tiles.innerHTML = mathChoices(answer(), settings.mathRange === 10 ? 10 : 5)
       .map((n) => `<button class="tile" style="--c:${names[n].color}" data-n="${n}" aria-label="${names[n].sound}">${n}</button>`).join('');
+    tiles.classList.toggle('wait', p.kind === 'sub');
     tiles.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => pick(t)));
     scene.querySelectorAll('.m-item').forEach((el) => el.addEventListener('click', () => tapItem(el)));
     const lines = mathLines(p, lang);
-    view.querySelector('.prompt-btn span').textContent = lines.question;
+    view.querySelector('.prompt-btn span').textContent = p.kind === 'sub' ? lines.intro : lines.question;
     const current = round;
     afterPaint(() => { if (round === current) tell(true); }, later);
   }
@@ -66,24 +68,54 @@ export function mathScreen(view, params, { go, setFaded }) {
   function tell(firstTime) {
     const lines = mathLines(problem, lang), current = round;
     if (problem.kind === 'sub' && firstTime) {
-      speak(lines.intro, lang);
-      later(2200, () => {
-        if (round !== current) return;
-        thief.classList.add('in'); play('woof');
-        later(500, () => {
-          if (round !== current) return;
-          taken = true;
-          scene.querySelectorAll('.m-item').forEach((el) => { if (+el.dataset.i >= answer()) el.classList.add('taken'); });
-          speakParts([[lines.story, 300], [lines.question, 100]], lang);
-        });
-        later(1600, () => thief.classList.remove('in'));
-      });
+      // "Có năm quả táo." → thỏ con chạy vào, ăn (hoặc ôm) từng cái một → chạy đi → "Còn lại mấy quả?"
+      speak(lines.intro, lang).then(() => later(400, () => { if (round === current) bunnyRun(current); }));
     } else {
       const parts = [[lines.intro, 300]];
       if (lines.story) parts.push([lines.story, 300]);
       parts.push([lines.question, 100]);
       speakParts(parts, lang);
     }
+  }
+
+  /** Thỏ con nhảy tới từng đồ vật cuối hàng, ăn mất (hoặc ôm lấy), rồi nhảy ra khỏi màn hình. */
+  function bunnyRun(current) {
+    const lines = mathLines(problem, lang), edible = NOUNS[problem.object].edible;
+    const victims = [...scene.querySelectorAll('.m-item')].filter((el) => +el.dataset.i >= answer()).reverse();
+    const size = victims[0].getBoundingClientRect().width;
+    bunny.style.fontSize = `${Math.round(size * 1.15)}px`;
+    const place = (x, y) => { bunny.style.left = `${x}px`; bunny.style.top = `${y}px`; };
+    const target = (el) => { const r = el.getBoundingClientRect(); return [r.right - size * 0.15, r.top + r.height / 2 - size * 0.6]; };
+    // Vào từ mép phải, ngang hàng với đồ vật.
+    bunny.classList.add('no-move');
+    place(window.innerWidth + 20, target(victims[0])[1]);
+    void bunny.offsetWidth;
+    bunny.classList.remove('no-move');
+    bunny.classList.add('show', 'hop');
+    play('pop');
+    const STEP = 1300;
+    victims.forEach((el, k) => {
+      later(80 + k * STEP, () => { if (round === current) place(...target(el)); });
+      later(80 + k * STEP + 650, () => {
+        if (round !== current) return;
+        bunny.classList.remove('hop'); bunny.classList.add('munch');
+        el.classList.add(edible ? 'eaten' : 'carried', 'taken');
+        play(edible ? 'nom' : 'pop'); buzz(15);
+        later(450, () => { bunny.classList.remove('munch'); bunny.classList.add('hop'); });
+      });
+    });
+    // Ăn xong: quay lưng nhảy ra mép phải, hiện phép trừ và hỏi.
+    later(80 + victims.length * STEP, () => {
+      if (round !== current) return;
+      bunny.classList.add('away');
+      place(window.innerWidth + 40, parseFloat(bunny.style.top));
+      taken = true;
+      view.querySelector('.math-choices').classList.remove('wait');
+      view.querySelector('.math-eq').textContent = `${problem.a} − ${problem.b} = ?`;
+      view.querySelector('.prompt-btn span').textContent = lines.question;
+      speakParts([[lines.story, 300], [lines.question, 100]], lang);
+    });
+    later(80 + victims.length * STEP + 900, () => { if (round === current) bunny.className = 'bunny'; });
   }
 
   function tapItem(el) {
