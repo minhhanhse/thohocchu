@@ -6,6 +6,7 @@ import { NUMBERS, NOUNS, randomProblem, mathChoices, mathLines, nounPhrase } fro
 import { settings } from '../store.js';
 import { play, speak, speakParts, buzz } from '../audio.js';
 import { illus, shake } from '../ui/common.js';
+import { bunnySVG } from '../ui/bunny.js';
 import { fireworks, RISE } from '../ui/effects.js';
 import { gameHeader, setStars, cornerPup, timerSet, afterPaint } from '../ui/game.js';
 
@@ -27,7 +28,7 @@ export function mathScreen(view, params, { go, setFaded }) {
       <div class="math-choices tiles"></div>
       <button class="pill-btn count-btn">🖐 ${vi ? 'Đếm cùng nhau' : 'Count together'}</button>
     </div>
-    <div class="bunny" aria-hidden="true"><span>🐇</span></div>`;
+    <div class="bunny" aria-hidden="true"><div class="b-svg"></div><div class="b-carry"></div></div>`;
   const setMood = cornerPup(view);
   const scene = view.querySelector('.math-scene'), bunny = view.querySelector('.bunny');
   view.querySelector('.house-btn').addEventListener('click', () => { play('pop'); go(params.back || 'games'); });
@@ -52,12 +53,12 @@ export function mathScreen(view, params, { go, setFaded }) {
     scene.classList.remove('merged');
     // Toán trừ: lúc đầu chỉ hiện số ban đầu (5), thỏ ăn xong mới hiện "5 − 2 = ?".
     view.querySelector('.math-eq').textContent = p.kind === 'add' ? `${p.a} + ${p.b} = ?` : `${p.a}`;
-    bunny.className = 'bunny'; bunny.removeAttribute('style');
+    resetBunny();
     const tiles = view.querySelector('.math-choices');
     tiles.innerHTML = mathChoices(answer(), settings.mathRange === 10 ? 10 : 5)
       .map((n) => `<button class="tile" style="--c:${names[n].color}" data-n="${n}" aria-label="${names[n].sound}">${n}</button>`).join('');
     tiles.classList.toggle('wait', p.kind === 'sub');
-    view.querySelector('.count-btn').textContent = p.kind === 'sub' ? (vi ? '🐇 Cách trừ' : '🐇 How to take away') : (vi ? '🖐 Đếm cùng nhau' : '🖐 Count together');
+    view.querySelector('.count-btn').textContent = p.kind === 'sub' ? (vi ? '🐰 Cách trừ' : '🐰 How to take away') : (vi ? '🖐 Đếm cùng nhau' : '🖐 Count together');
     tiles.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => pick(t)));
     scene.querySelectorAll('.m-item').forEach((el) => el.addEventListener('click', () => tapItem(el)));
     const lines = mathLines(p, lang);
@@ -79,44 +80,133 @@ export function mathScreen(view, params, { go, setFaded }) {
     }
   }
 
-  /** Thỏ con nhảy tới từng đồ vật cuối hàng, ăn mất (hoặc ôm lấy), rồi nhảy ra khỏi màn hình. */
-  function bunnyRun(current) {
+  // ---------- Thỏ con ----------
+  let bx = 0, by = 0, bw = 100, bunnyMood = '';
+  const setBunny = (mood) => { if (mood !== bunnyMood) { bunnyMood = mood; bunny.querySelector('.b-svg').innerHTML = bunnySVG({ mood, size: bw }); } };
+  const place = (x, y, sx = 1, sy = 1) => `translate(${x}px, ${y}px) scale(${sx}, ${sy})`;
+  const wait = (ms) => new Promise((r) => later(ms, r));
+
+  function resetBunny() {
+    bunny.getAnimations().forEach((a) => a.cancel());
+    bunny.classList.remove('show', 'hopping');
+    bunny.querySelector('.b-carry').innerHTML = '';
+    bunnyMood = '';
+  }
+
+  /** Nhảy từng bước cong (nhún khi bật lên, duỗi khi bay, bẹp nhẹ khi chạm đất) tới (x, y). */
+  async function hopTo(x, y) {
+    const dist = Math.hypot(x - bx, y - by);
+    const n = Math.max(1, Math.round(dist / (bw * 1.2)));
+    const frames = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = [bx + (x - bx) * i / n, by + (y - by) * i / n];
+      const p1 = [bx + (x - bx) * (i + 1) / n, by + (y - by) * (i + 1) / n];
+      const top = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - bw * 0.5];
+      frames.push({ offset: i / n, transform: place(...p0, 1.1, 0.86), easing: 'cubic-bezier(.25,.8,.45,1)' });
+      frames.push({ offset: (i + 0.45) / n, transform: place(...top, 0.94, 1.08), easing: 'cubic-bezier(.55,0,.8,.35)' });
+    }
+    frames.push({ offset: 1, transform: place(x, y, 1.1, 0.88) });
+    bunny.classList.add('hopping');
+    play('hop');
+    await bunny.animate(frames, { duration: n * 380, fill: 'forwards' }).finished.catch(() => {});
+    bx = x; by = y;
+    bunny.classList.remove('hopping');
+    await bunny.animate([{ transform: place(x, y, 1.1, 0.88) }, { transform: place(x, y) }],
+      { duration: 160, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' }).finished.catch(() => {});
+  }
+
+  /** Vụn bánh / hạt nhỏ bay ra từ miệng khi thỏ cắn. */
+  function crumbs(x, y, color) {
+    for (let k = 0; k < 4; k++) {
+      const c = document.createElement('i');
+      c.className = 'crumb';
+      c.style.cssText = `left:${x}px;top:${y}px;background:${color}`;
+      document.body.appendChild(c);
+      const dx = (Math.random() - 0.5) * bw * 0.8, dy = bw * (0.25 + Math.random() * 0.3);
+      c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(0.4)`, opacity: 0 }],
+        { duration: 550, easing: 'cubic-bezier(.2,.6,.5,1)', fill: 'forwards' }).finished.then(() => c.remove(), () => c.remove());
+    }
+  }
+
+  /** Thỏ con nhảy vào, tới từng đồ vật cuối hàng: cầm lên miệng ăn 3 miếng (hoặc ôm vào lòng), rồi nhảy đi. */
+  async function bunnyRun(current) {
+    const alive = () => round === current;
     const lines = mathLines(problem, lang), edible = NOUNS[problem.object].edible;
     const victims = [...scene.querySelectorAll('.m-item')].filter((el) => +el.dataset.i >= answer()).reverse();
-    const size = victims[0].getBoundingClientRect().width;
-    bunny.style.fontSize = `${Math.round(size * 1.15)}px`;
-    const place = (x, y) => { bunny.style.left = `${x}px`; bunny.style.top = `${y}px`; };
-    const target = (el) => { const r = el.getBoundingClientRect(); return [r.right - size * 0.15, r.top + r.height / 2 - size * 0.6]; };
-    // Vào từ mép phải, ngang hàng với đồ vật.
-    bunny.classList.add('no-move');
-    place(window.innerWidth + 20, target(victims[0])[1]);
-    void bunny.offsetWidth;
-    bunny.classList.remove('no-move');
-    bunny.classList.add('show', 'hop');
-    play('pop');
-    const STEP = 1300;
-    victims.forEach((el, k) => {
-      later(80 + k * STEP, () => { if (round === current) place(...target(el)); });
-      later(80 + k * STEP + 650, () => {
-        if (round !== current) return;
-        bunny.classList.remove('hop'); bunny.classList.add('munch');
-        el.classList.add(edible ? 'eaten' : 'carried', 'taken');
-        play(edible ? 'nom' : 'pop'); buzz(15);
-        later(450, () => { bunny.classList.remove('munch'); bunny.classList.add('hop'); });
-      });
-    });
-    // Ăn xong: quay lưng nhảy ra mép phải, hiện phép trừ và hỏi.
-    later(80 + victims.length * STEP, () => {
-      if (round !== current) return;
-      bunny.classList.add('away');
-      place(window.innerWidth + 40, parseFloat(bunny.style.top));
-      taken = true;
-      view.querySelector('.math-choices').classList.remove('wait');
-      view.querySelector('.math-eq').textContent = `${problem.a} − ${problem.b} = ?`;
-      view.querySelector('.prompt-btn span').textContent = lines.question;
-      speakParts([[lines.story, 300], [lines.question, 100]], lang);
-    });
-    later(80 + victims.length * STEP + 900, () => { if (round === current) bunny.className = 'bunny'; });
+    const first = victims[0].getBoundingClientRect();
+    bw = Math.round(Math.max(80, Math.min(170, first.width * 1.45)));
+    const bh = bw * 1.3;
+    bunnyMood = ''; setBunny('idle');
+    const carry = bunny.querySelector('.b-carry');
+    // Chỗ thỏ đứng: ngay bên phải đồ vật, chân ngang đáy đồ vật.
+    const spot = (r) => [r.right + bw * 0.02, r.bottom - bh * 0.92];
+    bx = window.innerWidth + bw * 0.3; by = spot(first)[1];
+    bunny.animate([{ transform: place(bx, by) }], { duration: 0, fill: 'forwards' });
+    bunny.classList.add('show');
+    await wait(50);
+    for (const [k, el] of victims.entries()) {
+      if (!alive()) return;
+      await hopTo(...spot(el.getBoundingClientRect()));
+      if (!alive()) return;
+      // Cầm đồ vật: bản sao bay từ chỗ cũ vào miệng (ăn được) hoặc vào lòng (mang đi).
+      const src = el.querySelector('.illus');
+      const from = src.getBoundingClientRect();
+      const piece = src.cloneNode(true);
+      piece.classList.add('b-piece');
+      const size = bw * (edible ? 0.5 : 0.42);
+      const px = edible ? bw * 0.5 : bw * (0.5 + (k - (victims.length - 1) / 2) * 0.22);
+      const py = edible ? bh * 0.6 : bh * 0.78 - k * bw * 0.06;
+      piece.style.cssText = `--size:${size}px;width:${size}px;height:${size}px;left:${px - size / 2}px;top:${py - size / 2}px`;
+      carry.appendChild(piece);
+      const to = piece.getBoundingClientRect();
+      el.classList.add(edible ? 'eaten' : 'carried', 'taken');
+      setBunny(edible ? 'idle' : 'happy');
+      await piece.animate([
+        { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
+        { transform: `translate(${(from.left - to.left) / 2}px, ${(from.top - to.top) / 2 - bw * 0.3}px) scale(${(from.width / to.width + 1) / 2})`, offset: 0.5 },
+        { transform: 'none' },
+      ], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+      if (!alive()) return;
+      if (edible) {
+        // Ba miếng cắn: thu nhỏ dần, vụn bay ra, má phồng nhai.
+        setBunny('chew');
+        const color = getComputedStyle(src).getPropertyValue('--c') || '#e05e5e';
+        for (const s of [0.68, 0.38, 0]) {
+          play('bite'); buzz(12);
+          const r = piece.getBoundingClientRect();
+          crumbs(r.left + r.width / 2, r.top + r.height / 2, color.trim() || '#e05e5e');
+          piece.animate([{ transform: `scale(${s + 0.25}) rotate(-8deg)` }, { transform: `scale(${s})` }], { duration: 200, fill: 'forwards' });
+          await wait(330);
+          if (!alive()) return;
+        }
+        piece.remove();
+        setBunny('happy');
+        heart();
+        await wait(450);
+      } else {
+        play('pop');
+        await wait(250);
+      }
+    }
+    if (!alive()) return;
+    // Xong: hiện phép trừ, hỏi, thỏ vẫy rồi nhảy ra khỏi màn.
+    taken = true;
+    view.querySelector('.math-choices').classList.remove('wait');
+    view.querySelector('.math-eq').textContent = `${problem.a} − ${problem.b} = ?`;
+    view.querySelector('.prompt-btn span').textContent = lines.question;
+    speakParts([[lines.story, 300], [lines.question, 100]], lang);
+    setBunny('happy');
+    await hopTo(window.innerWidth + bw * 0.4, by);
+    if (alive()) resetBunny();
+  }
+
+  function heart() {
+    const h = document.createElement('i');
+    h.className = 'b-heart'; h.textContent = '💗';
+    h.style.cssText = `left:${bx + bw * 0.62}px;top:${by + bw * 0.1}px;font-size:${bw * 0.28}px`;
+    document.body.appendChild(h);
+    h.animate([{ transform: 'translateY(0) scale(0.4)', opacity: 0 }, { transform: 'translateY(-10px) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(-40px) scale(1)', opacity: 0 }],
+      { duration: 900, easing: 'ease-out', fill: 'forwards' }).finished.then(() => h.remove(), () => h.remove());
   }
 
   function tapItem(el) {

@@ -336,24 +336,26 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 .m-item .illus { --size: clamp(48px, min(13vw, 10vh), 96px); }
 .m-item.taken { pointer-events: none; }
 /* Còn lại chỗ trống mờ, viền nét đứt: bé thấy rõ chỗ đã bị ăn mất. */
-.m-item.eaten .illus, .m-item.carried .illus { transform: scale(0); opacity: 0; transition: transform 0.4s ease-in, opacity 0.4s ease-in; }
+.m-item.eaten .illus, .m-item.carried .illus { visibility: hidden; }
 .m-item.eaten, .m-item.carried { background: transparent; outline: 4px dashed rgba(255,255,255,0.75); outline-offset: -4px; }
-.m-item.carried .illus { transform: translate(30px, -20px) scale(0.2); }
 .math-eq { font-size: clamp(40px, 8vw, 64px); color: var(--brown); }
 .math-choices { max-width: 520px; }
 .math-choices .tile { max-height: 130px; }
 .count-btn { background: #73c7f2; }
-.bunny { position: fixed; left: 110vw; top: 40vh; z-index: 8; pointer-events: none; line-height: 1; opacity: 0;
-  transition: left 0.6s ease-in-out, top 0.6s ease-in-out; }
-.bunny.no-move { transition: none; }
+.bunny { position: fixed; left: 0; top: 0; z-index: 8; pointer-events: none; opacity: 0; transform-origin: 50% 100%; }
 .bunny.show { opacity: 1; }
-.bunny span { display: inline-block; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2)); }
-.bunny.hop span { animation: bunnyHop 0.32s ease-in-out infinite; }
-.bunny.munch span { animation: bunnyMunch 0.15s ease-in-out 3; }
-.bunny.away span { transform: scaleX(-1); animation: bunnyHopBack 0.32s ease-in-out infinite; }
-@keyframes bunnyHop { 50% { transform: translateY(-22%); } }
-@keyframes bunnyHopBack { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-22%); } }
-@keyframes bunnyMunch { 50% { transform: scale(1.12, 0.9) rotate(-6deg); } }
+.bunny .b-svg svg { display: block; overflow: visible; }
+.bunny .b-carry { position: absolute; inset: 0; }
+.bunny .b-piece { position: absolute; margin: 0; }
+.bunny-svg .b-ear-l, .bunny-svg .b-ear-r, .bunny-svg .b-eye, .bunny-svg .b-chew { transform-box: view-box; }
+.bunny-svg .b-ear-l, .bunny-svg .b-ear-r { transition: transform 0.2s; }
+.bunny.hopping .b-ear-l { transform: rotate(-14deg); }
+.bunny.hopping .b-ear-r { transform: rotate(14deg); }
+.bunny-svg .b-eye { animation: blink 4s infinite; }
+.bunny-svg .b-chew { animation: chewing 0.18s ease-in-out infinite alternate; }
+@keyframes chewing { to { transform: scale(1.3, 0.6); } }
+.crumb { position: fixed; width: 7px; height: 7px; margin: -3px; border-radius: 50%; z-index: 9; pointer-events: none; }
+.b-heart { position: fixed; z-index: 9; pointer-events: none; font-style: normal; }
 
 /* Tô chữ tự do / Tô số */
 .trace-head .spacer { flex: 1; }

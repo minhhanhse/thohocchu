@@ -1,7 +1,7 @@
 // Lưu sẵn toàn bộ app (kể cả ảnh) để chạy được khi không có mạng.
 // Đổi VERSION mỗi khi cập nhật app để máy tải bản mới.
 // cache: 'reload' = luôn tải file mới từ mạng, không lấy bản cũ trình duyệt còn giữ (GitHub cho giữ 10 phút).
-const VERSION = 'thohocchu-web-18';
+const VERSION = 'thohocchu-web-19';
 const FILES = [
   "./",
   "css/app.css",
@@ -32,6 +32,7 @@ const FILES = [
   "js/store.js",
   "js/trace.js",
   "js/ui/background.js",
+  "js/ui/bunny.js",
   "js/ui/common.js",
   "js/ui/effects.js",
   "js/ui/game.js",

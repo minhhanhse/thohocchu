@@ -41,6 +41,10 @@ Bản web của app iOS "Thỏ học chữ". Chạy trên trình duyệt của i
 ## Trò Điền chữ
 - Trò chơi → Điền chữ (`js/screens/fill.js`): ảnh + từ thiếu một chữ (áo → ?o), bé chọn chữ đúng trong 3 ô. Dùng 30 từ vựng có ảnh của 5 chữ đầu. Đủ 10 sao thì chúc mừng.
 
+## Toán trừ
+- Lúc đầu chỉ hiện số ban đầu, thỏ con 🐇 chạy tới ăn từng cái, rồi mới hiện "5 − 2 = ?".
+- Nút "🐇 Cách trừ" (tự chạy khi chọn sai): đếm chỗ thỏ ăn (số đỏ), đếm phần còn lại (số xanh), chốt "Năm bớt hai còn ba".
+
 ## Chạy thử trên máy Mac
 Mở Terminal trong thư mục này và chạy:
 
