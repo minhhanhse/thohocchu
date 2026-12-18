@@ -495,3 +495,7 @@ button:focus-visible { outline: 4px solid #4da6ff; outline-offset: 3px; }
 /* Toán trừ: ô đáp án mờ đi trong lúc thỏ con đang ăn */
 .math-choices { transition: opacity 0.3s; }
 .math-choices.wait { opacity: 0.35; pointer-events: none; }
+
+/* Hướng dẫn trừ: chỗ thỏ đã ăn hiện số đỏ */
+.m-item.minus .np-count { display: grid; background: #ff7b7b; }
+.m-item.minus { outline-color: #ff9c9c; }

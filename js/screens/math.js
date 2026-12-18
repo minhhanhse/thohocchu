@@ -57,6 +57,7 @@ export function mathScreen(view, params, { go, setFaded }) {
     tiles.innerHTML = mathChoices(answer(), settings.mathRange === 10 ? 10 : 5)
       .map((n) => `<button class="tile" style="--c:${names[n].color}" data-n="${n}" aria-label="${names[n].sound}">${n}</button>`).join('');
     tiles.classList.toggle('wait', p.kind === 'sub');
+    view.querySelector('.count-btn').textContent = p.kind === 'sub' ? (vi ? '🐇 Cách trừ' : '🐇 How to take away') : (vi ? '🖐 Đếm cùng nhau' : '🖐 Count together');
     tiles.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => pick(t)));
     scene.querySelectorAll('.m-item').forEach((el) => el.addEventListener('click', () => tapItem(el)));
     const lines = mathLines(p, lang);
@@ -130,14 +131,42 @@ export function mathScreen(view, params, { go, setFaded }) {
     speak(names[Math.min(counted.length, 10)].sound + '!', lang);
   }
 
+  /**
+   * Đếm cùng nhau. Toán trừ thì hướng dẫn từng bước: đếm những cái thỏ đã ăn (số đỏ, ở chỗ trống),
+   * rồi đếm những cái còn lại (số xanh), cuối cùng nói "Năm bớt hai còn ba".
+   */
   function countTogether() {
     if (problem.kind === 'sub' && !taken) return;
-    const current = round, counting = ++countRound;
+    const current = round, counting = ++countRound, sub = problem.kind === 'sub';
+    const lines = mathLines(problem, lang);
+    const ok = () => round === current && countRound === counting;
     counted = [];
-    const els = [...scene.querySelectorAll('.m-item')].filter((e) => !e.classList.contains('taken')).sort((a, b) => a.dataset.i - b.dataset.i);
-    els.forEach((e) => { e.classList.remove('counted', 'bounce'); e.querySelector('.np-count').textContent = ''; });
-    els.forEach((e, k) => later(k * 750, () => {
-      if (round !== current || countRound !== counting) return;
+    const all = [...scene.querySelectorAll('.m-item')];
+    const els = all.filter((e) => !e.classList.contains('taken')).sort((a, b) => a.dataset.i - b.dataset.i);
+    const gone = all.filter((e) => e.classList.contains('taken')).sort((a, b) => b.dataset.i - a.dataset.i);
+    all.forEach((e) => { e.classList.remove('counted', 'bounce', 'minus'); e.querySelector('.np-count').textContent = ''; });
+    let t = 0;
+    if (sub) {
+      // Bước 1: "Có năm quả." — cả hàng nảy lên một lượt.
+      later(t, () => { if (!ok()) return; all.forEach((e) => e.classList.add('bounce')); speak(lines.intro, lang); });
+      t += 1900;
+      later(t, () => { if (!ok()) return; all.forEach((e) => e.classList.remove('bounce')); speak(lines.guideEaten, lang); });
+      t += 1700;
+      // Bước 2: đếm những cái thỏ ăn mất (số đỏ).
+      gone.forEach((e, k) => later(t + k * 800, () => {
+        if (!ok()) return;
+        e.classList.add('minus');
+        e.querySelector('.np-count').textContent = k + 1;
+        play('pop');
+        speak(names[k + 1].sound + '!', lang);
+      }));
+      t += gone.length * 800 + 300;
+      later(t, () => { if (ok()) speak(lines.guideLeft, lang); });
+      t += 1500;
+    }
+    // Đếm những cái còn lại (số xanh).
+    els.forEach((e, k) => later(t + k * 750, () => {
+      if (!ok()) return;
       els.forEach((x) => x.classList.remove('bounce'));
       e.classList.add('counted', 'bounce');
       e.querySelector('.np-count').textContent = k + 1;
@@ -145,11 +174,12 @@ export function mathScreen(view, params, { go, setFaded }) {
       play('pop');
       speak(names[k + 1].sound + '!', lang);
     }));
-    later(els.length * 750, () => {
-      if (round !== current || countRound !== counting) return;
+    later(t + els.length * 750, () => {
+      if (!ok()) return;
       els.forEach((x) => x.classList.remove('bounce'));
       const phrase = nounPhrase(problem.object, answer(), lang);
-      speak(phrase.charAt(0).toUpperCase() + phrase.slice(1), lang);
+      const said = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+      speak(sub ? `${said}. ${lines.guideSum}` : said, lang);
     });
   }
 

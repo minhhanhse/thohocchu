@@ -79,6 +79,10 @@ export function mathLines(p, lang) {
     story: vi ? `Thỏ con ${noun.edible ? 'ăn mất' : 'mang đi'} ${B} ${noun.cls}.` : `The bunny ${noun.edible ? 'ate' : 'took away'} ${B}.`,
     question: vi ? `Còn lại mấy ${noun.cls}?` : 'How many are left?',
     solved: vi ? `${cap(A)} bớt ${B} còn ${C}!` : `${cap(A)} take away ${B} is ${C}!`,
+    // Hướng dẫn trừ (nút "Đếm cùng nhau" hoặc khi chọn sai).
+    guideEaten: vi ? `Thỏ con ${noun.edible ? 'ăn mất' : 'mang đi'} mấy ${noun.cls}? Mình đếm nhé.` : `How many did the bunny take? Let's count.`,
+    guideLeft: vi ? `Bây giờ đếm số ${noun.cls} còn lại.` : `Now count the ones that are left.`,
+    guideSum: vi ? `${cap(A)} bớt ${B} còn ${C}.` : `${cap(A)} take away ${B} is ${C}.`,
   };
 }
 
