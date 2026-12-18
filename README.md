@@ -38,6 +38,9 @@ Bản web của app iOS "Thỏ học chữ". Chạy trên trình duyệt của i
 - **Trò chơi → Hộp từ vựng:** chọn chữ, hộp quà mở, 3 thẻ bật ra, chạm để nghe.
 - Danh sách từ và tên ảnh trong `js/data/vocab.js`, trò ở `js/screens/vocab.js`. Ảnh thật trong `photos/v_*.jpg` (CC0 / public domain / Creative Commons), nguồn ở `photos/credits.json`.
 
+## Trò Điền chữ
+- Trò chơi → Điền chữ (`js/screens/fill.js`): ảnh + từ thiếu một chữ (áo → ?o), bé chọn chữ đúng trong 3 ô. Dùng 30 từ vựng có ảnh của 5 chữ đầu. Đủ 10 sao thì chúc mừng.
+
 ## Chạy thử trên máy Mac
 Mở Terminal trong thư mục này và chạy:
 
